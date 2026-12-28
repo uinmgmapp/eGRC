@@ -55,6 +55,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 #side .sub .ni{padding:4px 8px;font-size:12.5px;color:var(--side-mut)}#side .sub .ni.on{color:#fff;box-shadow:none;background:transparent;font-weight:500}#side .sub .ni:hover{color:#fff}
 #side .foot{padding:10px 14px;border-top:1px solid #1c2e35;font-size:11.5px;color:var(--side-mut);display:flex;align-items:center;gap:8px}
 #side .foot img{width:22px;height:22px;border-radius:50%}
+#side .foot .ham{margin-left:0;border:0;padding:5px 4px;display:inline-flex;flex-direction:column;gap:3px;justify-content:center;align-items:center;width:28px;height:26px;border-radius:6px;flex:none}
+#side .foot .ham:hover,#side .foot .ham[aria-expanded="true"]{background:var(--side2)}
+#side .foot .ham i{display:block;width:16px;height:2px;border-radius:2px;background:currentColor}
+.wpop{position:fixed;z-index:80;min-width:200px;background:var(--side);color:var(--side-ink);border:1px solid #2a3f47;border-radius:10px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:grid;gap:2px}
+.wpop[hidden]{display:none}
+.wpop a{display:block;padding:7px 9px;border-radius:6px;color:var(--side-ink);text-decoration:none;font-size:13px}
+.wpop a:hover{background:var(--side2);color:#fff}
 #side .foot button{margin-left:auto;background:none;border:1px solid #2a3f47;color:var(--side-ink);border-radius:5px;padding:2px 7px;cursor:pointer;font-size:11px}
 /* main */
 #main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
@@ -6036,7 +6043,20 @@ function renderNav(m,v){const nav=$('#nav');const st=nav.scrollTop;let h=`<a cla
   h+=navHtml(m,v);
   nav.innerHTML=h;nav.scrollTop=st;
   $('#orgname').textContent=CFG('org').name||TX("Governance · Risk · Compliance");
-  const mm=me();$('#foot').innerHTML=`<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.me.name||TX("Signed in"))}<br><span style="color:var(--side-mut)">${S.mem?TX("Local preview"):isAdmin()?TX("Platform admin"):mm?(mm.status==='active'?TX("Member"):esc(tv(mm.status))):TX("No access yet")}${S.ro?` ${TX("· read only")}`:''}</span></span><button id="langbtn" lang="${LANG==='th'?'en':'th'}" onclick="setLang('${LANG==='th'?'en':'th'}')" title="${LANG==='th'?TX("Switch to English"):'เปลี่ยนเป็นภาษาไทย'}">${LANG==='th'?TX("EN"):'ไทย'}</button><button onclick="toggleTheme()" title="${TX("Switch light / dark")}">◐</button>${window.egrcSignOut?`<button onclick="egrcSignOut()" title="${TX("Sign out")}" aria-label="${TX("Sign out")}">⏻</button>`:''}`}
+  const mm=me();$('#foot').innerHTML=`<button class="ham" type="button" onclick="wpopToggle(event)" title="${LANG==='th'?'เมนู':'Menu'}" aria-label="${LANG==='th'?'เมนู':'Menu'}" aria-expanded="false"><i></i><i></i><i></i></button><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:var(--side-mut)">${S.mem?TX("Local preview"):isAdmin()?TX("Platform admin"):mm?(mm.status==='active'?TX("Member"):esc(tv(mm.status))):TX("No access yet")}${S.ro?` ${TX("· read only")}`:''}</span></span><button id="langbtn" lang="${LANG==='th'?'en':'th'}" onclick="setLang('${LANG==='th'?'en':'th'}')" title="${LANG==='th'?TX("Switch to English"):'เปลี่ยนเป็นภาษาไทย'}">${LANG==='th'?TX("EN"):'ไทย'}</button><button onclick="toggleTheme()" title="${TX("Switch light / dark")}">◐</button>${window.egrcSignOut?`<button onclick="egrcSignOut()" title="${TX("Sign out")}" aria-label="${TX("Sign out")}">⏻</button>`:''}`}
+/* Workplace's Home / Self / Work / Team / More behind one ☰ button at the bottom of the sidebar, as on the other platforms. */
+const WP='https://uinmgmapp.github.io/';
+function wpopShut(){const p=document.getElementById('wpop');if(p)p.hidden=true;const b=document.querySelector('#foot .ham');if(b)b.setAttribute('aria-expanded','false')}
+function wpopToggle(e){e.stopPropagation();let p=document.getElementById('wpop');
+  if(!p){p=document.createElement('div');p.id='wpop';p.className='wpop';p.setAttribute('role','menu');p.hidden=true;document.body.appendChild(p);
+    p.addEventListener('click',ev=>{if(ev.target.closest('a'))wpopShut()});
+    document.addEventListener('click',ev=>{if(!p.hidden&&!p.contains(ev.target))wpopShut()});
+    document.addEventListener('keydown',ev=>{if(ev.key==='Escape')wpopShut()});window.addEventListener('resize',wpopShut)}
+  if(!p.hidden){wpopShut();return}
+  const th=LANG==='th';const items=[['',th?'หน้าหลัก':'Home'],['#self',th?'ตัวฉัน':'Self'],['#work',th?'งาน':'Work'],['#team',th?'ทีม':'Team'],['#more',th?'เพิ่มเติม':'More']];
+  p.innerHTML=items.map(([h,l])=>`<a role="menuitem" href="${WP}${h}">${esc(l)}</a>`).join('');
+  const r=e.currentTarget.getBoundingClientRect();p.style.left=Math.max(8,r.left)+'px';p.style.bottom=Math.max(8,innerHeight-r.top+6)+'px';
+  p.hidden=false;e.currentTarget.setAttribute('aria-expanded','true')}
 function toggleTheme(){const d=document.documentElement;const dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark';try{localStorage.setItem('egrc-theme',d.dataset.theme)}catch(e){}}
 const say=x=>x;/* marks text for translation where nothing else does */
 addEventListener('hashchange',()=>{closeDrawer(true);render()});
